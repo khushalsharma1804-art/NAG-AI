@@ -1,0 +1,2556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>ROAD EYE — Intelligent Road Damage Monitoring</title>
+
+<style>
+:root{
+    --bg:#07111f;
+    --bg2:#0b1728;
+    --panel:#101f33;
+    --panel2:#14263d;
+    --text:#eef5ff;
+    --muted:#9eb0c7;
+    --cyan:#35d6ff;
+    --blue:#4b7cff;
+    --green:#38e6a5;
+    --orange:#ffb454;
+    --red:#ff5f6d;
+    --purple:#a875ff;
+    --border:rgba(255,255,255,.10);
+    --shadow:0 25px 80px rgba(0,0,0,.35);
+}
+
+*{
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+}
+
+html{
+    scroll-behavior:smooth;
+}
+
+body{
+    background:
+        radial-gradient(circle at 20% 10%,rgba(53,214,255,.10),transparent 30%),
+        radial-gradient(circle at 80% 30%,rgba(75,124,255,.10),transparent 30%),
+        var(--bg);
+    color:var(--text);
+    font-family:Inter,Segoe UI,Arial,sans-serif;
+    overflow-x:hidden;
+}
+
+body:before{
+    content:"";
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    opacity:.035;
+    background-image:
+        linear-gradient(rgba(255,255,255,.5) 1px,transparent 1px),
+        linear-gradient(90deg,rgba(255,255,255,.5) 1px,transparent 1px);
+    background-size:50px 50px;
+    z-index:-1;
+}
+
+/* NAV */
+
+.nav{
+    position:fixed;
+    top:20px;
+    left:50%;
+    transform:translateX(-50%);
+    width:min(1100px,92%);
+    padding:12px 18px;
+    border:1px solid var(--border);
+    border-radius:18px;
+    background:rgba(7,17,31,.78);
+    -webkit-backdrop-filter:blur(18px);
+    backdrop-filter:blur(18px);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    z-index:1000;
+    box-shadow:0 10px 40px rgba(0,0,0,.25);
+}
+
+.logo{
+    font-weight:900;
+    letter-spacing:2px;
+}
+
+.logo span{
+    color:var(--cyan);
+}
+
+.navlinks{
+    display:flex;
+    gap:6px;
+}
+
+.navlinks a{
+    color:var(--muted);
+    text-decoration:none;
+    padding:8px 12px;
+    border-radius:10px;
+    font-size:12px;
+    transition:.2s;
+}
+
+.navlinks a:hover{
+    color:white;
+    background:rgba(255,255,255,.08);
+}
+
+/* SLIDE */
+
+.slide{
+    min-height:100vh;
+    padding:120px 7vw 80px;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    position:relative;
+}
+
+.slide-inner{
+    width:min(1250px,100%);
+    margin:auto;
+}
+
+.kicker{
+    color:var(--cyan);
+    text-transform:uppercase;
+    letter-spacing:4px;
+    font-size:12px;
+    font-weight:800;
+    margin-bottom:18px;
+}
+
+h1{
+    font-size:clamp(48px,8vw,105px);
+    line-height:.92;
+    letter-spacing:-5px;
+    max-width:1000px;
+}
+
+h2{
+    font-size:clamp(38px,5vw,70px);
+    letter-spacing:-3px;
+    margin-bottom:20px;
+}
+
+h3{
+    font-size:21px;
+    margin-bottom:10px;
+}
+
+p{
+    color:var(--muted);
+    line-height:1.7;
+}
+
+.hero-sub{
+    margin-top:28px;
+    max-width:760px;
+    font-size:20px;
+}
+
+.badges{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-top:35px;
+}
+
+.badge{
+    border:1px solid var(--border);
+    background:rgba(255,255,255,.045);
+    padding:10px 15px;
+    border-radius:999px;
+    color:#cfe0f4;
+    font-size:13px;
+}
+
+.grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:18px;
+    margin-top:40px;
+}
+
+.grid2{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:20px;
+    margin-top:35px;
+}
+
+.card{
+    background:
+        linear-gradient(145deg,rgba(255,255,255,.055),rgba(255,255,255,.02));
+    border:1px solid var(--border);
+    border-radius:22px;
+    padding:25px;
+    box-shadow:var(--shadow);
+}
+
+.card p{
+    font-size:14px;
+}
+
+.icon{
+    width:46px;
+    height:46px;
+    border-radius:14px;
+    display:grid;
+    place-items:center;
+    margin-bottom:18px;
+    background:rgba(53,214,255,.10);
+    color:var(--cyan);
+    font-weight:900;
+}
+
+.number{
+    font-size:42px;
+    font-weight:900;
+    margin-bottom:5px;
+}
+
+.small{
+    font-size:12px;
+    color:var(--muted);
+}
+
+/* PIPELINE */
+
+.pipeline{
+    display:flex;
+    align-items:center;
+    gap:0;
+    margin-top:45px;
+    overflow-x:auto;
+    padding-bottom:15px;
+}
+
+.pipe{
+    min-width:170px;
+    padding:22px;
+    background:var(--panel);
+    border:1px solid var(--border);
+    text-align:center;
+}
+
+.pipe:first-child{
+    border-radius:18px 0 0 18px;
+}
+
+.pipe:last-child{
+    border-radius:0 18px 18px 0;
+}
+
+.arrow{
+    color:var(--cyan);
+    font-size:26px;
+    padding:0 8px;
+}
+
+/* FLOW */
+
+.flow{
+    margin-top:40px;
+    display:grid;
+    gap:14px;
+}
+
+.flow-row{
+    display:grid;
+    grid-template-columns:80px 1fr;
+    gap:20px;
+    align-items:center;
+}
+
+.flow-num{
+    width:60px;
+    height:60px;
+    border-radius:50%;
+    border:1px solid rgba(53,214,255,.4);
+    display:grid;
+    place-items:center;
+    color:var(--cyan);
+    font-weight:900;
+}
+
+.flow-content{
+    border:1px solid var(--border);
+    background:rgba(255,255,255,.035);
+    padding:18px 22px;
+    border-radius:15px;
+}
+
+.flow-content strong{
+    display:block;
+    margin-bottom:5px;
+}
+
+/* MODEL */
+
+.model-card{
+    border-top:3px solid var(--cyan);
+}
+
+.model-card:nth-child(2){
+    border-top-color:var(--purple);
+}
+
+.model-card:nth-child(3){
+    border-top-color:var(--green);
+}
+
+.model-name{
+    font-weight:900;
+    font-size:20px;
+}
+
+.model-type{
+    color:var(--cyan);
+    font-size:12px;
+    margin:7px 0 15px;
+}
+
+.classes{
+    display:flex;
+    flex-wrap:wrap;
+    gap:7px;
+}
+
+.class{
+    padding:6px 9px;
+    background:rgba(255,255,255,.06);
+    border-radius:7px;
+    font-size:11px;
+    color:#c9d7e8;
+}
+
+/* TERMINAL */
+
+.terminal{
+    margin-top:30px;
+    border:1px solid var(--border);
+    background:#040a12;
+    border-radius:18px;
+    overflow:hidden;
+}
+
+.terminal-head{
+    padding:12px 17px;
+    border-bottom:1px solid var(--border);
+    color:#8fa2ba;
+    font-size:12px;
+}
+
+.terminal-body{
+    padding:22px;
+    font-family:Consolas,monospace;
+    font-size:13px;
+    line-height:1.9;
+    color:#b9d4ee;
+}
+
+.green{
+    color:var(--green);
+}
+
+.cyan{
+    color:var(--cyan);
+}
+
+.orange{
+    color:var(--orange);
+}
+
+.red{
+    color:var(--red);
+}
+
+/* STAT */
+
+.stat-row{
+    display:grid;
+    grid-template-columns:repeat(5,1fr);
+    gap:15px;
+    margin-top:35px;
+}
+
+.stat{
+    padding:22px;
+    border:1px solid var(--border);
+    border-radius:18px;
+    background:rgba(255,255,255,.035);
+}
+
+.stat strong{
+    display:block;
+    font-size:31px;
+    margin-bottom:5px;
+}
+
+/* MAP */
+
+.map{
+    margin-top:35px;
+    height:440px;
+    border-radius:28px;
+    border:1px solid var(--border);
+    position:relative;
+    overflow:hidden;
+    background:
+        linear-gradient(rgba(53,214,255,.05) 1px,transparent 1px),
+        linear-gradient(90deg,rgba(53,214,255,.05) 1px,transparent 1px),
+        #081522;
+    background-size:45px 45px;
+}
+
+.road{
+    position:absolute;
+    height:4px;
+    background:rgba(150,170,190,.25);
+    transform-origin:left;
+}
+
+.r1{width:75%;left:10%;top:55%;transform:rotate(-18deg);}
+.r2{width:60%;left:22%;top:30%;transform:rotate(28deg);}
+.r3{width:55%;left:20%;top:70%;transform:rotate(8deg);}
+.r4{width:40%;left:45%;top:48%;transform:rotate(75deg);}
+
+.pin{
+    position:absolute;
+    width:15px;
+    height:15px;
+    background:var(--red);
+    border-radius:50% 50% 50% 0;
+    transform:rotate(-45deg);
+    box-shadow:0 0 25px rgba(255,95,109,.6);
+}
+
+.pin:after{
+    content:"";
+    position:absolute;
+    width:5px;
+    height:5px;
+    background:white;
+    border-radius:50%;
+    left:5px;
+    top:5px;
+}
+
+.p1{left:35%;top:45%}
+.p2{left:60%;top:60%}
+.p3{left:70%;top:32%}
+.p4{left:50%;top:25%}
+.p5{left:78%;top:68%}
+
+.map-label{
+    position:absolute;
+    right:25px;
+    top:25px;
+    padding:10px 15px;
+    border-radius:10px;
+    background:rgba(0,0,0,.45);
+    border:1px solid var(--border);
+    font-size:12px;
+}
+
+/* DASHBOARD */
+
+.dashboard{
+    display:grid;
+    grid-template-columns:1.4fr .8fr;
+    gap:20px;
+    margin-top:35px;
+}
+
+.chart{
+    height:220px;
+    display:flex;
+    align-items:flex-end;
+    gap:14px;
+    padding-top:20px;
+}
+
+.bar{
+    flex:1;
+    background:linear-gradient(to top,var(--blue),var(--cyan));
+    border-radius:8px 8px 0 0;
+    position:relative;
+}
+
+.bar span{
+    position:absolute;
+    top:-22px;
+    left:50%;
+    transform:translateX(-50%);
+    font-size:11px;
+    color:#bcd0e8;
+}
+
+/* PHASE */
+
+.phase{
+    display:flex;
+    gap:20px;
+    align-items:stretch;
+    margin-top:40px;
+}
+
+.phase-item{
+    flex:1;
+    padding:25px;
+    border:1px solid var(--border);
+    border-radius:20px;
+    background:rgba(255,255,255,.035);
+}
+
+.phase-item .phase-number{
+    font-size:13px;
+    color:var(--cyan);
+    font-weight:900;
+    margin-bottom:20px;
+}
+
+/* FOOTER */
+
+.final{
+    text-align:center;
+}
+
+.final h2{
+    max-width:900px;
+    margin:0 auto 25px;
+}
+
+.final p{
+    max-width:700px;
+    margin:auto;
+}
+
+.footer{
+    margin-top:70px;
+    color:#6f8198;
+    font-size:12px;
+}
+
+/* RESPONSIVE */
+
+@media(max-width:900px){
+
+    .navlinks{
+        display:none;
+    }
+
+    .grid,
+    .grid2,
+    .dashboard{
+        grid-template-columns:1fr;
+    }
+
+    .stat-row{
+        grid-template-columns:repeat(2,1fr);
+    }
+
+    .phase{
+        flex-direction:column;
+    }
+
+    h1{
+        letter-spacing:-3px;
+    }
+}
+
+@media(max-width:550px){
+
+    .slide{
+        padding:110px 20px 70px;
+    }
+
+    .stat-row{
+        grid-template-columns:1fr;
+    }
+
+    .pipeline{
+        align-items:stretch;
+    }
+
+    .pipe{
+        min-width:145px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- NAVIGATION -->
+
+<nav class="nav">
+
+    <div class="logo">
+        ROAD<span>EYE</span>
+    </div>
+
+    <div class="navlinks">
+        <a href="#home">Home</a>
+        <a href="#problem">Problem</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#ai">AI</a>
+        <a href="#tracking">Tracking</a>
+        <a href="#geo">Geo</a>
+        <a href="#analytics">Analytics</a>
+        <a href="#admin">Admin</a>
+        <a href="#future">Future</a>
+    </div>
+
+</nav>
+
+
+<!-- ========================================================= -->
+<!-- 01 TITLE -->
+<!-- ========================================================= -->
+
+<section class="slide" id="home">
+
+<div class="slide-inner">
+
+<div class="kicker">Intelligent Road Infrastructure Monitoring</div>
+
+<h1>
+ROAD<br>
+<span style="color:var(--cyan)">EYE</span>
+</h1>
+
+<p class="hero-sub">
+An AI-powered road damage detection, tracking, geolocation,
+visualization and municipal decision-support platform.
+</p>
+
+<div class="badges">
+    <div class="badge">YOLO Ensemble</div>
+    <div class="badge">Computer Vision</div>
+    <div class="badge">Temporal Tracking</div>
+    <div class="badge">CesiumJS 3D Map</div>
+    <div class="badge">Geospatial Intelligence</div>
+    <div class="badge">Municipal Analytics</div>
+</div>
+
+<div class="terminal">
+
+<div class="terminal-head">
+ROAD EYE SYSTEM STATUS
+</div>
+
+<div class="terminal-body">
+
+<span class="green">● SYSTEM ONLINE</span><br>
+AI MODE ................ <span class="cyan">ENSEMBLE</span><br>
+ACTIVE MODELS .......... <span class="cyan">3 / 3</span><br>
+DETECTION CLASSES ...... <span class="cyan">POTHOLE + CRACK</span><br>
+TRACKING ............... <span class="green">ENABLED</span><br>
+GEOLOCATION ............ <span class="green">ENABLED</span><br>
+3D VISUALIZATION ....... <span class="green">CESIUM</span><br>
+MUNICIPAL COMMAND ...... <span class="green">ENABLED</span>
+
+</div>
+</div>
+
+</div>
+</section>
+
+
+<!-- ========================================================= -->
+<!-- 02 PROBLEM -->
+<!-- ========================================================= -->
+
+<section class="slide" id="problem">
+
+<div class="slide-inner">
+
+<div class="kicker">01 — The Problem</div>
+
+<h2>Road damage is detected.<br>
+But is it actually managed?</h2>
+
+<p style="max-width:850px">
+Traditional road inspection depends heavily on manual surveys,
+which are slow, difficult to scale and provide limited spatial
+and historical intelligence.
+</p>
+
+<div class="grid">
+
+<div class="card">
+
+<div class="icon">01</div>
+
+<h3>Manual Inspection</h3>
+
+<p>
+Roads are inspected manually, requiring significant human effort
+and making frequent large-scale monitoring difficult.
+</p>
+
+</div>
+
+<div class="card">
+
+<div class="icon">02</div>
+
+<h3>No Continuous Intelligence</h3>
+
+<p>
+A detected pothole is often treated as an isolated observation
+instead of becoming a persistent road-condition record.
+</p>
+
+</div>
+
+<div class="card">
+
+<div class="icon">03</div>
+
+<h3>Weak Spatial Context</h3>
+
+<p>
+Damage information without geographic visualization makes it
+harder for municipal teams to understand where intervention is required.
+</p>
+
+</div>
+
+</div>
+
+</div>
+</section>
+
+
+<!-- ========================================================= -->
+<!-- 03 SOLUTION -->
+<!-- ========================================================= -->
+
+<section class="slide">
+
+<div class="slide-inner">
+
+<div class="kicker">02 — The Solution</div>
+
+<h2>From road video<br>to actionable intelligence.</h2>
+
+<p style="max-width:850px">
+ROAD EYE converts uploaded road footage into structured,
+geolocated road-damage intelligence and presents it through
+a 3D digital map and municipal command center.
+</p>
+
+<div class="pipeline">
+
+<div class="pipe">
+<strong>VIDEO</strong>
+<div class="small">Road footage</div>
+</div>
+
+<div class="arrow">→</div>
+
+<div class="pipe">
+<strong>YOLO</strong>
+<div class="small">Damage detection</div>
+</div>
+
+<div class="arrow">→</div>
+
+<div class="pipe">
+<strong>ENSEMBLE</strong>
+<div class="small">Model fusion</div>
+</div>
+
+<div class="arrow">→</div>
+
+<div class="pipe">
+<strong>TRACKING</strong>
+<div class="small">Persistent objects</div>
+</div>
+
+<div class="arrow">→</div>
+
+<div class="pipe">
+<strong>GEOLOCATION</strong>
+<div class="small">Map coordinates</div>
+</div>
+
+<div class="arrow">→</div>
+
+<div class="pipe">
+<strong>ANALYTICS</strong>
+<div class="small">Severity + priority</div>
+</div>
+
+<div class="arrow">→</div>
+
+<div class="pipe">
+<strong>COMMAND</strong>
+<div class="small">Municipal action</div>
+</div>
+
+</div>
+
+</div>
+</section>
+
+
+<!-- ========================================================= -->
+<!-- 04 ARCHITECTURE -->
+<!-- ========================================================= -->
+
+<section class="slide" id="architecture">
+
+<div class="slide-inner">
+
+<div class="kicker">03 — System Architecture</div>
+
+<h2>One pipeline.<br>Multiple intelligence layers.</h2>
+
+<div class="grid2">
+
+<div class="card">
+
+<h3>Frontend</h3>
+
+<p>
+Next.js 16.3 application responsible for the road scanner,
+3D Cesium visualization, map interaction, event inspection,
+analytics and municipal command center.
+</p>
+
+<br>
+
+<p>
+<strong>Core technologies</strong><br>
+Next.js · TypeScript · CesiumJS · React
+</p>
+
+</div>
+
+<div class="card">
+
+<h3>AI Backend</h3>
+
+<p>
+FastAPI backend handles video processing, YOLO inference,
+ensemble fusion, tracking, geolocation, analytics and
+administrative aggregation.
+</p>
+
+<br>
+
+<p>
+<strong>Core technologies</strong><br>
+Python · FastAPI · Ultralytics YOLO · OpenCV
+</p>
+
+</div>
+
+</div>
+
+<div class="flow">
+
+<div class="flow-row">
+
+<div class="flow-num">01</div>
+
+<div class="flow-content">
+<strong>Video Input</strong>
+Uploaded road video enters the scanner pipeline.
+</div>
+
+</div>
+
+<div class="flow-row">
+
+<div class="flow-num">02</div>
+
+<div class="flow-content">
+<strong>Computer Vision</strong>
+Three YOLO models independently inspect sampled frames.
+</div>
+
+</div>
+
+<div class="flow-row">
+
+<div class="flow-num">03</div>
+
+<div class="flow-content">
+<strong>Temporal Intelligence</strong>
+Frame-level detections are associated across time to create persistent tracks.
+</div>
+
+</div>
+
+<div class="flow-row">
+
+<div class="flow-num">04</div>
+
+<div class="flow-content">
+<strong>Geospatial Intelligence</strong>
+Events are associated with manually supplied or video-derived coordinates.
+</div>
+
+</div>
+
+<div class="flow-row">
+
+<div class="flow-num">05</div>
+
+<div class="flow-content">
+<strong>Decision Intelligence</strong>
+Verified events become analytics, map entities and municipal priorities.
+</div>
+
+</div>
+
+</div>
+
+</div>
+</section>
+
+
+<!-- ========================================================= -->
+<!-- 05 LAYER 1 -->
+<!-- ========================================================= -->
+
+<section class="slide">
+
+<div class="slide-inner">
+
+<div class="kicker">Layer 1 — 3D Digital Twin</div>
+
+<h2>The city becomes<br>a navigable digital environment.</h2>
+
+<p>
+The first layer establishes the geographic foundation of ROAD EYE
+using a single CesiumJS viewer.
+</p>
+
+<div class="grid">
+
+<div class="card">
+<div class="icon">3D</div>
+<h3>CesiumJS</h3>
+<p>
+Provides the interactive 3D geographic environment used
+throughout the application.
+</p>
+</div>
+
+<div class="card">
+<div class="icon">MAP</div>
+<h3>City Layers</h3>
+<p>
+Satellite imagery, terrain, roads, buildings, Nagpur boundary
+and locality labels are represented as map layers.
+</p>
+</div>
+
+<div class="card">
+<div class="icon">⌖</div>
+<h3>Navigation</h3>
+<p>
+Users can search locations, fly to coordinates, use current
+location and interact with the 3D environment.
+</p>
+</div>
+
+</div>
+
+<div class="map">
+
+<div class="road r1"></div>
+<div class="road r2"></div>
+<div class="road r3"></div>
+<div class="road r4"></div>
+
+<div class="map-label">
+NAGPUR · 3D DIGITAL TWIN
+</div>
+
+</div>
+
+</div>
+</section>
+
+
+<!-- ========================================================= -->
+<!-- 06 INPUT -->
+<!-- ========================================================= -->
+
+<section class="slide">
+
+<div class="slide-inner">
+
+<div class="kicker">Layer 2 — Phase 1</div>
+
+<h2>Start with a simple input:<br>a road video.</h2>
+
+<div class="grid2">
+
+<div class="card">
+
+<h3>Current Operating Mode</h3>
+
+<p>
+ROAD EYE currently accepts uploaded road footage.
+The uploaded video becomes the source for the entire
+AI processing pipeline.
+</p>
+
+<br>
+
+<div class="badge">Upload Video</div>
+<div class="badge">Frame Sampling</div>
+<div class="badge">YOLO Inference</div>
+
+</div>
+
+<div class="card">
+
+<h3>Why Frames?</h3>
+
+<p>
+A video contains a sequence of images. Instead of treating
+the complete video as one object, ROAD EYE samples frames
+and performs computer vision inference on those frames.
+</p>
+
+<br>
+
+<p>
+This creates a temporal sequence that can later be used
+for tracking.
+</p>
+
+</div>
+
+</div>
+
+</div>
+</section>
+
+
+<!-- ========================================================= -->
+<!-- 07 YOLO -->
+<!-- ========================================================= -->
+
+<section class="slide" id="ai">
+
+<div class="slide-inner">
+
+<div class="kicker">Layer 2 — Phase 1</div>
+
+<h2>YOLO sees the road<br>frame by frame.</h2>
+
+<p>
+YOLO is the computer-vision detection engine.
+For each processed frame, the models return bounding boxes,
+damage classes and confidence scores.
+</p>
+
+<div class="grid">
+
+<div class="card model-card">
+
+<div class="model-name">MODEL A</div>
+<div class="model-type">YOLOv8s</div>
+
+<p>
+RDD-trained YOLOv8 small architecture.
+</p>
+
+<br>
+
+<div class="classes">
+<div class="class">Longitudinal Crack</div>
+<div class="class">Transverse Crack</div>
+<div class="class">Alligator Crack</div>
+<div class="class">Pothole</div>
+</div>
+
+</div>
+
+<div class="card model-card">
+
+<div class="model-name">MODEL B</div>
+<div class="model-type">YOLOv12s</div>
+
+<p>
+RDD-trained YOLOv12 small architecture.
+</p>
+
+<br>
+
+<div class="classes">
+<div class="class">Longitudinal Crack</div>
+<div class="class">Transverse Crack</div>
+<div class="class">Alligator Crack</div>
+<div class="class">Pothole</div>
+</div>
+
+</div>
+
+<div class="card model-card">
+
+<div class="model-name">MODEL C</div>
+<div class="model-type">India Fine-tuned YOLOv12s</div>
+
+<p>
+India-focused fine-tuned YOLOv12 model.
+</p>
+
+<br>
+
+<div class="classes">
+<div class="class">Longitudinal</div>
+<div class="class">Transverse</div>
+<div class="class">Alligator</div>
+<div class="class">Pothole</div>
+</div>
+
+</div>
+
+</div>
+
+</div>
+</section>
+
+
+<!-- ========================================================= -->
+<!-- 08 ENSEMBLE -->
+<!-- ========================================================= -->
+
+<section class="slide">
+
+<div class="slide-inner">
+
+<div class="kicker">Phase 1 — Ensemble Intelligence</div>
+
+<h2>Three models.<br>One stronger decision.</h2>
+
+<p style="max-width:850px">
+Instead of trusting a single model, ROAD EYE runs all three
+models on the same frame and combines compatible predictions.
+</p>
+
+<div class="pipeline">
+
+<div class="pipe">
+<strong>YOLOv8s</strong>
+<div class="small">Prediction</div>
+</div>
+
+<div class="arrow">+</div>
+
+<div class="pipe">
+<strong>YOLOv12s</strong>
+<div class="small">Prediction</div>
+</div>
+
+<div class="arrow">+</div>
+
+<div class="pipe">
+<strong>India Model</strong>
+<div class="small">Prediction</div>
+</div>
+
+<div class="arrow">→</div>
+
+<div class="pipe">
+<strong>CLASS</strong>
+<div class="small">Normalize</div>
+</div>
+
+<div class="arrow">→</div>
+
+<div class="pipe">
+<strong>IoU</strong>
+<div class="small">Match</div>
+</div>
+
+<div class="arrow">→</div>
+
+<div class="pipe">
+<strong>FUSION</strong>
+<div class="small">Final box</div>
+</div>
+
+</div>
+
+<div class="grid2">
+
+<div class="card">
+
+<h3>Class Normalization</h3>
+
+<p>
+Different models may name the same road-damage category differently.
+For example, longitudinal_crack and Longitudinal are normalized
+to the common semantic class <strong>crack</strong>.
+</p>
+
+</div>
+
+<div class="card">
+
+<h3>IoU-Based Fusion</h3>
+
+<p>
+Predictions are grouped when their bounding boxes overlap sufficiently.
+Duplicate predictions from different models become one fused detection.
+</p>
+
+</div>
+
+</div>
+
+</div>
+</section>
+
+
+<!-- ========================================================= -->
+<!-- 09 CONFIDENCE -->
+<!-- ========================================================= -->
+
+<section class="slide">
+
+<div class="slide-inner">
+
+<div class="kicker">AI Decision Logic</div>
+
+<h2>Confidence is not invented.<br>It comes from inference.</h2>
+
+<div class="grid">
+
+<div class="card">
+
+<div class="number">0.15</div>
+
+<h3>Operating Threshold</h3>
+
+<p>
+The current default confidence threshold is 0.15,
+allowing the system to operate in the practical range
+required by the supplied RDD models.
+</p>
+
+</div>
+
+<div class="card">
+
+<div class="number">≤ 3</div>
+
+<h3>Model Agreement</h3>
+
+<p>
+A fused detection can be supported by one, two or all three
+real YOLO models.
+</p>
+
+</div>
+
+<div class="card">
+
+<div class="number">REAL</div>
+
+<h3>Provenance</h3>
+
+<p>
+Confidence and bounding boxes originate from real model
+forward passes and the deterministic fusion process.
+</p>
+
+</div>
+
+</div>
+
+<div class="terminal">
+
+<div class="terminal-head">EXAMPLE — REAL ENSEMBLE OUTPUT</div>
+
+<div class="terminal-body">
+
+Detection ............ <span class="orange">POTHOLE</span><br>
+Frame ................ <span class="cyan">49</span><br>
+Confidence ........... <span class="green">0.2453</span><br>
+Supporting models .... <span class="cyan">2 / 3</span><br>
+Models ................ rdd_india_finetuned + rdd_yolov12s<br>
+Raw predictions ...... <span class="cyan">2</span><br>
+Final output .......... <span class="green">1 fused detection</span>
+
+</div>
+</div>
+
+</div>
+</section>
+
+
+<!-- ========================================================= -->
+<!-- 10 TRACKING -->
+<!-- ========================================================= -->
+
+<section class="slide" id="tracking">
+
+<div class="slide-inner">
+
+<div class="kicker">Layer 2 — Phase 2</div>
+
+<h2>A pothole should not<br>become 20 potholes.</h2>
+
+<p>
+YOLO detects objects independently in each frame.
+Tracking connects those observations across time.
+</p>
+
+<div class="flow">
+
+<div class="flow-row">
+
+<div class="flow-num">01</div>
+
+<div class="flow-content">
+<strong>Frame 49</strong>
+Pothole detected → Track 001 created.
+</div>
+
+</div>
+
+<div class="flow-row">
+
+<div class="flow-num">02</div>
+
+<div class="flow-content">
+<strong>Next processed frame</strong>
+New pothole box is compared with the previous track using IoU.
+</div>
+
+</div>
+
+<div class="flow-row">
+
+<div class="flow-num">03</div>
+
+<div class="flow-content">
+<strong>Matching</strong>
+If overlap and class are compatible, the detection belongs to Track 001.
+</div>
+
+</div>
+
+<div class="flow-row">
+
+<div class="flow-num">04</div>
+
+<div class="flow-content">
+<strong>Persistence</strong>
+Repeated observations accumulate under the same track.
+</div>
+
+</div>
+
+<div class="flow-row">
+
+<div class="flow-num">05</div>
+
+<div class="flow-content">
+<strong>Verification</strong>
+A track becomes a verified event only after the required observation threshold.
+</div>
+
+</div>
+
+</div>
+
+</div>
+</section>
+
+
+<!-- ========================================================= -->
+<!-- 11 TRACKING RULES -->
+<!-- ========================================================= -->
+
+<section class="slide">
+
+<div class="slide-inner">
+
+<div class="kicker">Phase 2 — Temporal Intelligence</div>
+
+<h2>From detection<br>to verified event.</h2>
+
+<div class="stat-row">
+
+<div class="stat">
+<strong>0.30</strong>
+<span class="small">Tracking IoU threshold</span>
+</div>
+
+<div class="stat">
+<strong>6</strong>
+<span class="small">Maximum missed processed frames</span>
+</div>
+
+<div class="stat">
+<strong>2</strong>
+<span class="small">Minimum observations</span>
+</div>
+
+<div class="stat">
+<strong>1:1</strong>
+<span class="small">Detection → track matching</span>
+</div>
+
+<div class="stat">
+<strong>CLASS</strong>
+<span class="small">Class-aware tracking</span>
+</div>
+
+</div>
+
+<div class="grid2">
+
+<div class="card">
+
+<h3>Why tracking matters</h3>
+
+<p>
+Without tracking, the same physical pothole appearing in
+multiple frames would be counted repeatedly.
+Tracking converts frame-level observations into persistent objects.
+</p>
+
+</div>
+
+<div class="card">
+
+<h3>Honest verification</h3>
+
+<p>
+A single-frame detection remains an unconfirmed candidate.
+The system does not automatically call it a verified event.
+</p>
+
+</div>
+
+</div>
+
+</div>
+</section>
+
+
+<!-- ========================================================= -->
+<!-- 12 GEOLOCATION -->
+<!-- ========================================================= -->
+
+<section class="slide" id="geo">
+
+<div class="slide-inner">
+
+<div class="kicker">Layer 2 — Phase 3</div>
+
+<h2>Now we know what happened.<br>
+Next: where?</h2>
+
+<p>
+Every verified event can be associated with geographic information,
+but ROAD EYE never fabricates coordinates.
+</p>
+
+<div class="grid">
+
+<div class="card">
+
+<div class="icon">⌖</div>
+
+<h3>Manual Coordinates</h3>
+
+<p>
+The user can enter latitude and longitude when uploading
+a recording.
+</p>
+
+</div>
+
+<div class="card">
+
+<div class="icon">MAP</div>
+
+<h3>Map Selection</h3>
+
+<p>
+The recording start location can be selected directly
+on the Cesium map.
+</p>
+
+</div>
+
+<div class="card">
+
+<div class="icon">GPS</div>
+
+<h3>Embedded GPS</h3>
+
+<p>
+If the video contains usable GPS metadata, ROAD EYE
+can extract and interpolate coordinates.
+</p>
+
+</div>
+
+</div>
+
+<div class="terminal">
+
+<div class="terminal-head">LOCATION STATUS</div>
+
+<div class="terminal-body">
+
+<span class="green">mapped_exact</span>
+.............. Exact event coordinate available<br>
+
+<span class="green">mapped_from_gps_track</span>
+... Coordinate interpolated from GPS samples<br>
+
+<span class="orange">start_location_only</span>
+..... Event mapped using recording start location<br>
+
+<span class="red">unmapped</span>
+................ No trustworthy coordinate available
+
+</div>
+</div>
+
+</div>
+</section>
+
+
+<!-- ========================================================= -->
+<!-- 13 CESIUM -->
+<!-- ========================================================= -->
+
+<section class="slide">
+
+<div class="slide-inner">
+
+<div class="kicker">Phase 3 — Spatial Intelligence</div>
+
+<h2>Damage becomes visible<br>on the city itself.</h2>
+
+<p>
+Verified road-damage events are added to the existing Cesium
+digital twin as interactive map entities.
+</p>
+
+<div class="map">
+
+<div class="road r1"></div>
+<div class="road r2"></div>
+<div class="road r3"></div>
+<div class="road r4"></div>
+
+<div class="pin p1"></div>
+<div class="pin p2"></div>
+<div class="pin p3"></div>
+<div class="pin p4"></div>
+<div class="pin p5"></div>
+
+<div class="map-label">
+ROAD DAMAGE EVENTS
+</div>
+
+</div>
+
+<div class="grid2">
+
+<div class="card">
+
+<h3>Interactive pin</h3>
+
+<p>
+Clicking a damage pin allows the operator to inspect the
+corresponding event.
+</p>
+
+</div>
+
+<div class="card">
+
+<h3>Evidence frame</h3>
+
+<p>
+The event can show its most accurate model frame, allowing
+the operator to visually verify what the AI detected.
+</p>
+
+</div>
+
+</div>
+
+</div>
+</section>
+
+
+<!-- ========================================================= -->
+<!-- 14 ANALYTICS -->
+<!-- ========================================================= -->
+
+<section class="slide" id="analytics">
+
+<div class="slide-inner">
+
+<div class="kicker">Layer 2 — Phase 4</div>
+
+<h2>Detection becomes<br>road-condition intelligence.</h2>
+
+<p>
+Analytics are calculated from verified events rather than fabricated
+or random values.
+</p>
+
+<div class="stat-row">
+
+<div class="stat">
+<strong>13+</strong>
+<span class="small">Analytics metrics</span>
+</div>
+
+<div class="stat">
+<strong>P</strong>
+<span class="small">Pothole count</span>
+</div>
+
+<div class="stat">
+<strong>C</strong>
+<span class="small">Crack count</span>
+</div>
+
+<div class="stat">
+<strong>AI</strong>
+<span class="small">Confidence metrics</span>
+</div>
+
+<div class="stat">
+<strong>3</strong>
+<span class="small">Possible model-agreement levels</span>
+</div>
+
+</div>
+
+<div class="grid2">
+
+<div class="card">
+
+<h3>Severity</h3>
+
+<p>
+Events can be classified into high, medium and low severity
+using deterministic rules based on confidence, model agreement
+and observation count.
+</p>
+
+</div>
+
+<div class="card">
+
+<h3>Timeline</h3>
+
+<p>
+Verified events are presented chronologically with timestamps,
+damage type, confidence, observations and location status.
+</p>
+
+</div>
+
+</div>
+
+</div>
+</section>
+
+
+<!-- ========================================================= -->
+<!-- 15 ANALYTICS DASHBOARD -->
+<!-- ========================================================= -->
+
+<section class="slide">
+
+<div class="slide-inner">
+
+<div class="kicker">Analytics Dashboard</div>
+
+<h2>See the condition<br>of the scanned road.</h2>
+
+<div class="dashboard">
+
+<div class="card">
+
+<h3>Confidence Distribution</h3>
+
+<div class="chart">
+
+<div class="bar" style="height:30%">
+<span>10%</span>
+</div>
+
+<div class="bar" style="height:55%">
+<span>20%</span>
+</div>
+
+<div class="bar" style="height:75%">
+<span>30%</span>
+</div>
+
+<div class="bar" style="height:45%">
+<span>40%</span>
+</div>
+
+<div class="bar" style="height:20%">
+<span>50%</span>
+</div>
+
+</div>
+
+</div>
+
+<div class="card">
+
+<h3>Severity</h3>
+
+<br>
+
+<p>HIGH</p>
+<div style="height:9px;background:var(--red);border-radius:10px;width:72%;margin:8px 0 20px"></div>
+
+<p>MEDIUM</p>
+<div style="height:9px;background:var(--orange);border-radius:10px;width:52%;margin:8px 0 20px"></div>
+
+<p>LOW</p>
+<div style="height:9px;background:var(--green);border-radius:10px;width:30%;margin:8px 0"></div>
+
+</div>
+
+</div>
+
+</div>
+</section>
+
+
+<!-- ========================================================= -->
+<!-- 16 ADMIN -->
+<!-- ========================================================= -->
+
+<section class="slide" id="admin">
+
+<div class="slide-inner">
+
+<div class="kicker">Layer 2 — Phase 5</div>
+
+<h2>From AI system<br>to municipal command center.</h2>
+
+<p>
+The administrative layer transforms individual road-damage events
+into a city-level road intelligence interface.
+</p>
+
+<div class="grid">
+
+<div class="card">
+<div class="icon">01</div>
+<h3>Priority Queue</h3>
+<p>
+Road issues can be ranked based on severity and available evidence.
+</p>
+</div>
+
+<div class="card">
+<div class="icon">02</div>
+<h3>Geographic Hotspots</h3>
+<p>
+Areas with concentrated damage can be identified spatially.
+</p>
+</div>
+
+<div class="card">
+<div class="icon">03</div>
+<h3>Municipal Action</h3>
+<p>
+The system provides a structured view for deciding which
+road issues require attention first.
+</p>
+</div>
+
+</div>
+
+</div>
+</section>
+
+
+<!-- ========================================================= -->
+<!-- 17 COMMAND CENTER -->
+<!-- ========================================================= -->
+
+<section class="slide">
+
+<div class="slide-inner">
+
+<div class="kicker">Municipal Intelligence</div>
+
+<h2>One dashboard.<br>One city-wide view.</h2>
+
+<div class="grid2">
+
+<div class="card">
+
+<h3>Command Center</h3>
+
+<p>
+The admin dashboard consolidates:
+</p>
+
+<br>
+
+<p>
+• Road condition KPIs<br>
+• Priority road queue<br>
+• Mapped damage events<br>
+• Geographic hotspots<br>
+• Damage breakdown<br>
+• Severity breakdown<br>
+• Model agreement<br>
+• Confidence distribution<br>
+• Recent scan jobs<br>
+• Municipal action queue
+</p>
+
+</div>
+
+<div class="card">
+
+<h3>Map + Intelligence</h3>
+
+<p>
+The command center embeds the same Cesium geographic environment
+and overlays road-damage intelligence on top of the city.
+</p>
+
+<br>
+
+<p>
+An administrator can move from:
+</p>
+
+<br>
+
+<strong>
+City → Road → Event → Evidence → Priority
+</strong>
+
+</div>
+
+</div>
+
+</div>
+</section>
+
+
+<!-- ========================================================= -->
+<!-- 18 ADMIN WORKFLOW -->
+<!-- ========================================================= -->
+
+<section class="slide">
+
+<div class="slide-inner">
+
+<div class="kicker">Municipal Workflow</div>
+
+<h2>How a municipality<br>can use ROAD EYE.</h2>
+
+<div class="flow">
+
+<div class="flow-row">
+
+<div class="flow-num">01</div>
+
+<div class="flow-content">
+<strong>Collect</strong>
+Road footage is uploaded from inspection vehicles or survey recordings.
+</div>
+
+</div>
+
+<div class="flow-row">
+
+<div class="flow-num">02</div>
+
+<div class="flow-content">
+<strong>Detect</strong>
+Three YOLO models inspect the footage and identify possible damage.
+</div>
+
+</div>
+
+<div class="flow-row">
+
+<div class="flow-num">03</div>
+
+<div class="flow-content">
+<strong>Verify</strong>
+Temporal tracking separates persistent events from isolated detections.
+</div>
+
+</div>
+
+<div class="flow-row">
+
+<div class="flow-num">04</div>
+
+<div class="flow-content">
+<strong>Locate</strong>
+Events are mapped using trustworthy geographic information.
+</div>
+
+</div>
+
+<div class="flow-row">
+
+<div class="flow-num">05</div>
+
+<div class="flow-content">
+<strong>Prioritize</strong>
+Analytics and severity help identify roads requiring attention.
+</div>
+
+</div>
+
+<div class="flow-row">
+
+<div class="flow-num">06</div>
+
+<div class="flow-content">
+<strong>Inspect</strong>
+Officials can open an event and review its evidence frame.
+</div>
+
+</div>
+
+</div>
+
+</div>
+</section>
+
+
+<!-- ========================================================= -->
+<!-- 19 DATA FLOW -->
+<!-- ========================================================= -->
+
+<section class="slide">
+
+<div class="slide-inner">
+
+<div class="kicker">Complete Data Flow</div>
+
+<h2>What happens to one<br>road-damage observation?</h2>
+
+<div class="pipeline">
+
+<div class="pipe">
+<strong>FRAME</strong>
+<div class="small">Image from video</div>
+</div>
+
+<div class="arrow">→</div>
+
+<div class="pipe">
+<strong>3 YOLO</strong>
+<div class="small">Independent predictions</div>
+</div>
+
+<div class="arrow">→</div>
+
+<div class="pipe">
+<strong>FUSION</strong>
+<div class="small">One detection</div>
+</div>
+
+<div class="arrow">→</div>
+
+<div class="pipe">
+<strong>TRACK</strong>
+<div class="small">Temporal identity</div>
+</div>
+
+<div class="arrow">→</div>
+
+<div class="pipe">
+<strong>EVENT</strong>
+<div class="small">Verified object</div>
+</div>
+
+<div class="arrow">→</div>
+
+<div class="pipe">
+<strong>LOCATION</strong>
+<div class="small">Coordinates</div>
+</div>
+
+<div class="arrow">→</div>
+
+<div class="pipe">
+<strong>ANALYTICS</strong>
+<div class="small">Priority</div>
+</div>
+
+</div>
+
+</div>
+</section>
+
+
+<!-- ========================================================= -->
+<!-- 20 HONEST AI -->
+<!-- ========================================================= -->
+
+<section class="slide">
+
+<div class="slide-inner">
+
+<div class="kicker">Engineering Principle</div>
+
+<h2>ROAD EYE is designed<br>to be honest about uncertainty.</h2>
+
+<div class="grid">
+
+<div class="card">
+
+<div class="icon">✓</div>
+
+<h3>No Fabricated Coordinates</h3>
+
+<p>
+If reliable location information does not exist,
+the system reports the event as unmapped instead of inventing coordinates.
+</p>
+
+</div>
+
+<div class="card">
+
+<div class="icon">✓</div>
+
+<h3>No Fake Confidence</h3>
+
+<p>
+Production confidence values originate from YOLO inference
+and deterministic ensemble fusion.
+</p>
+
+</div>
+
+<div class="card">
+
+<div class="icon">✓</div>
+
+<h3>No False Verification</h3>
+
+<p>
+Single-frame detections can remain unconfirmed rather than
+automatically being presented as persistent road events.
+</p>
+
+</div>
+
+</div>
+
+</div>
+</section>
+
+
+<!-- ========================================================= -->
+<!-- 21 TESTING -->
+<!-- ========================================================= -->
+
+<section class="slide">
+
+<div class="slide-inner">
+
+<div class="kicker">Validation</div>
+
+<h2>The pipeline is tested<br>layer by layer.</h2>
+
+<div class="grid">
+
+<div class="card">
+
+<h3>Backend</h3>
+
+<p>
+Automated tests cover API behavior, ensemble fusion,
+tracking, geolocation, analytics, cancellation and
+end-to-end processing.
+</p>
+
+<br>
+
+<strong>98+ tests</strong>
+
+</div>
+
+<div class="card">
+
+<h3>Frontend</h3>
+
+<p>
+TypeScript compilation and ESLint validation ensure
+the frontend remains consistent as new intelligence
+layers are added.
+</p>
+
+<br>
+
+<strong>Typecheck + Lint</strong>
+
+</div>
+
+<div class="card">
+
+<h3>Regression</h3>
+
+<p>
+Layer 1 Cesium functionality and earlier AI phases are
+validated after later phases are introduced.
+</p>
+
+<br>
+
+<strong>Phase 1 → 5 preserved</strong>
+
+</div>
+
+</div>
+
+<div class="terminal">
+
+<div class="terminal-head">VALIDATION EXAMPLE</div>
+
+<div class="terminal-body">
+
+Backend .............. <span class="green">PASS</span><br>
+YOLO models .......... <span class="green">3 / 3 READY</span><br>
+Ensemble ............. <span class="green">PASS</span><br>
+Tracking ............. <span class="green">PASS</span><br>
+Geolocation .......... <span class="green">PASS</span><br>
+Analytics ............ <span class="green">PASS</span><br>
+Frontend typecheck ... <span class="green">PASS</span><br>
+Frontend lint ........ <span class="green">PASS</span>
+
+</div>
+</div>
+
+</div>
+</section>
+
+
+<!-- ========================================================= -->
+<!-- 22 TECHNOLOGY STACK -->
+<!-- ========================================================= -->
+
+<section class="slide">
+
+<div class="slide-inner">
+
+<div class="kicker">Technology Stack</div>
+
+<h2>Built as a full-stack<br>geospatial AI system.</h2>
+
+<div class="grid">
+
+<div class="card">
+
+<h3>Frontend</h3>
+
+<p>
+Next.js 16.3<br>
+React<br>
+TypeScript<br>
+CesiumJS
+</p>
+
+</div>
+
+<div class="card">
+
+<h3>AI / Computer Vision</h3>
+
+<p>
+Python 3.12<br>
+Ultralytics YOLO<br>
+YOLOv8s<br>
+YOLOv12s<br>
+OpenCV
+</p>
+
+</div>
+
+<div class="card">
+
+<h3>Backend</h3>
+
+<p>
+FastAPI<br>
+Uvicorn<br>
+REST APIs<br>
+Video Processing<br>
+Analytics Services
+</p>
+
+</div>
+
+</div>
+
+</div>
+</section>
+
+
+<!-- ========================================================= -->
+<!-- 23 CURRENT CAPABILITIES -->
+<!-- ========================================================= -->
+
+<section class="slide">
+
+<div class="slide-inner">
+
+<div class="kicker">Current System</div>
+
+<h2>What ROAD EYE<br>can already do.</h2>
+
+<div class="grid2">
+
+<div class="card">
+
+<h3>AI Pipeline</h3>
+
+<p>
+✓ Upload road video<br>
+✓ Extract video frames<br>
+✓ Run 3 YOLO models<br>
+✓ Normalize classes<br>
+✓ Fuse overlapping predictions<br>
+✓ Produce confidence + bounding boxes<br>
+✓ Generate annotated frames
+</p>
+
+</div>
+
+<div class="card">
+
+<h3>Intelligence Pipeline</h3>
+
+<p>
+✓ Track damage over time<br>
+✓ Create verified events<br>
+✓ Preserve unconfirmed detections<br>
+✓ Associate geographic coordinates<br>
+✓ Display events in Cesium<br>
+✓ Calculate analytics<br>
+✓ Generate municipal priority information
+</p>
+
+</div>
+
+</div>
+
+</div>
+</section>
+
+
+<!-- ========================================================= -->
+<!-- 24 FUTURE -->
+<!-- ========================================================= -->
+
+<section class="slide" id="future">
+
+<div class="slide-inner">
+
+<div class="kicker">Future Development</div>
+
+<h2>From uploaded video<br>to live city intelligence.</h2>
+
+<div class="phase">
+
+<div class="phase-item">
+
+<div class="phase-number">NEXT</div>
+
+<h3>Live Video</h3>
+
+<p>
+Move from uploaded footage toward real-time road inspection
+using camera streams.
+</p>
+
+</div>
+
+<div class="phase-item">
+
+<div class="phase-number">NEXT</div>
+
+<h3>Vehicle GPS</h3>
+
+<p>
+Synchronize live vehicle position with live detections
+for real-time map updates.
+</p>
+
+</div>
+
+<div class="phase-item">
+
+<div class="phase-number">NEXT</div>
+
+<h3>Municipal Workflow</h3>
+
+<p>
+Assign issues to departments, crews or contractors and
+track resolution status.
+</p>
+
+</div>
+
+<div class="phase-item">
+
+<div class="phase-number">NEXT</div>
+
+<h3>Historical Intelligence</h3>
+
+<p>
+Compare road condition across time and identify recurring
+damage hotspots.
+</p>
+
+</div>
+
+</div>
+
+</div>
+</section>
+
+
+<!-- ========================================================= -->
+<!-- 25 BIG PICTURE -->
+<!-- ========================================================= -->
+
+<section class="slide">
+
+<div class="slide-inner">
+
+<div class="kicker">The Big Picture</div>
+
+<h2>ROAD EYE is not just<br>a pothole detector.</h2>
+
+<p style="font-size:22px;max-width:850px">
+It is a complete intelligence pipeline that connects
+<strong>computer vision</strong>,
+<strong>temporal reasoning</strong>,
+<strong>geospatial visualization</strong> and
+<strong>municipal decision support</strong>.
+</p>
+
+<div class="pipeline">
+
+<div class="pipe">
+<strong>SEE</strong>
+<div class="small">YOLO</div>
+</div>
+
+<div class="arrow">→</div>
+
+<div class="pipe">
+<strong>UNDERSTAND</strong>
+<div class="small">Ensemble</div>
+</div>
+
+<div class="arrow">→</div>
+
+<div class="pipe">
+<strong>REMEMBER</strong>
+<div class="small">Tracking</div>
+</div>
+
+<div class="arrow">→</div>
+
+<div class="pipe">
+<strong>LOCATE</strong>
+<div class="small">Geospatial</div>
+</div>
+
+<div class="arrow">→</div>
+
+<div class="pipe">
+<strong>PRIORITIZE</strong>
+<div class="small">Analytics</div>
+</div>
+
+<div class="arrow">→</div>
+
+<div class="pipe">
+<strong>ACT</strong>
+<div class="small">Municipality</div>
+</div>
+
+</div>
+
+</div>
+</section>
+
+
+<!-- ========================================================= -->
+<!-- 26 CONCLUSION -->
+<!-- ========================================================= -->
+
+<section class="slide final">
+
+<div class="slide-inner">
+
+<div class="kicker">Conclusion</div>
+
+<h2>
+ROAD EYE turns<br>
+road footage into<br>
+<span style="color:var(--cyan)">actionable intelligence.</span>
+</h2>
+
+<p>
+The system creates a bridge between AI-based road inspection
+and real-world municipal infrastructure management.
+</p>
+
+<div class="badges" style="justify-content:center">
+
+<div class="badge">Detect</div>
+<div class="badge">Track</div>
+<div class="badge">Locate</div>
+<div class="badge">Analyze</div>
+<div class="badge">Prioritize</div>
+<div class="badge">Act</div>
+
+</div>
+
+<div class="footer">
+ROAD EYE · Intelligent Road Infrastructure Monitoring
+</div>
+
+</div>
+
+</section>
+
+
+<script>
+
+/* Scroll reveal */
+
+const observer = new IntersectionObserver(
+(entries)=>{
+    entries.forEach(entry=>{
+        if(entry.isIntersecting){
+            entry.target.style.opacity="1";
+            entry.target.style.transform="translateY(0)";
+        }
+    });
+},
+{
+    threshold:.12
+});
+
+document.querySelectorAll(".card,.flow-row,.pipe,.phase-item,.stat").forEach(el=>{
+
+    el.style.opacity="0";
+    el.style.transform="translateY(25px)";
+    el.style.transition="opacity .7s ease, transform .7s ease";
+
+    observer.observe(el);
+
+});
+
+
+/* Active navigation */
+
+const sections = document.querySelectorAll("section[id]");
+const links = document.querySelectorAll(".navlinks a");
+
+window.addEventListener("scroll",()=>{
+
+    let current="";
+
+    sections.forEach(section=>{
+
+        const top=section.offsetTop;
+
+        if(window.scrollY >= top-250){
+            current=section.id;
+        }
+
+    });
+
+    links.forEach(link=>{
+
+        link.style.color="";
+
+        if(link.getAttribute("href")==="#"+current){
+            link.style.color="var(--cyan)";
+        }
+
+    });
+
+});
+
+
+/* Keyboard navigation */
+
+document.addEventListener("keydown",(e)=>{
+
+    const slides=[...document.querySelectorAll(".slide")];
+
+    const currentIndex=slides.findIndex(
+        slide =>
+        window.scrollY >= slide.offsetTop-200 &&
+        window.scrollY < slide.offsetTop+slide.offsetHeight-200
+    );
+
+    if(e.key==="ArrowDown" && currentIndex<slides.length-1){
+
+        slides[currentIndex+1].scrollIntoView({
+            behavior:"smooth"
+        });
+
+    }
+
+    if(e.key==="ArrowUp" && currentIndex>0){
+
+        slides[currentIndex-1].scrollIntoView({
+            behavior:"smooth"
+        });
+
+    }
+
+});
+
+</script>
+
+</body>
+</html>
